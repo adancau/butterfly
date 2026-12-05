@@ -94,6 +94,7 @@ var _save_debounce_timer:Timer
 var _has_pending_split_offset:bool = false
 var _pending_split_offset:int = SPLIT_CENTER_OFFSET
 var _manual_split_override:bool = false
+var _pending_pane_extension:bool = false
 
 var _settings:ButterflySettings
 
@@ -117,6 +118,10 @@ class BorrowedDocument:
 	var help_margin_callback:Callable
 
 
+func _ready() -> void:
+	set_process(false)
+
+
 func _enter_tree() -> void:
 	_settings = ButterflySettings.new()
 	_settings.register_and_load()
@@ -134,6 +139,18 @@ func _enter_tree() -> void:
 		_boot_window_timer.start()
 		if(_settings.extend_active_pane_by > ButterflySettings.MIN_PERCENT):
 			_apply_extended_active_pane_split()
+
+
+func _process(_delta:float) -> void:
+	if(!_pending_pane_extension):
+		set_process(false)
+		return
+	if(Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
+		return
+	_cancel_pending_pane_extension()
+	if(_settings.extend_active_pane_by > ButterflySettings.MIN_PERCENT && !_manual_split_override):
+		_apply_extended_active_pane_split()
+		_queue_layout_save()
 
 
 func _exit_tree() -> void:
@@ -330,13 +347,14 @@ func _on_split_container_resized() -> void:
 	if(_has_pending_split_offset):
 		_has_pending_split_offset = false
 		_split_container.split_offsets = PackedInt32Array([_pending_split_offset])
-	elif(_settings.extend_active_pane_by > ButterflySettings.MIN_PERCENT && !_manual_split_override):
+	elif(_settings.extend_active_pane_by > ButterflySettings.MIN_PERCENT && !_manual_split_override && !_pending_pane_extension):
 		_apply_extended_active_pane_split()
 
 
 func _on_split_container_dragged(_offset:int) -> void:
 	if(_settings.extend_active_pane_by > ButterflySettings.MIN_PERCENT):
 		_manual_split_override = true
+		_cancel_pending_pane_extension()
 
 
 func _on_split_dragger_gui_input(event:InputEvent) -> void:
@@ -353,6 +371,7 @@ func _on_split_dragger_gui_input(event:InputEvent) -> void:
 
 
 func _apply_split_offset(offset:int) -> void:
+	_cancel_pending_pane_extension()
 	if(!is_instance_valid(_split_container)):
 		return
 	if(_split_container.is_visible_in_tree() && _split_container.size.x > ZERO_WIDTH):
@@ -364,12 +383,18 @@ func _apply_split_offset(offset:int) -> void:
 
 
 func _apply_extended_active_pane_split() -> void:
+	_cancel_pending_pane_extension()
 	if(!is_instance_valid(_split_container)):
 		return
 	_has_pending_split_offset = false
 	if(!_split_container.is_visible_in_tree() || _split_container.size.x <= ZERO_WIDTH):
 		return
 	_split_container.split_offsets = PackedInt32Array([_compute_extended_split_offset()])
+
+
+func _cancel_pending_pane_extension() -> void:
+	_pending_pane_extension = false
+	set_process(false)
 
 
 func _compute_extended_split_offset() -> int:
@@ -393,7 +418,11 @@ func _set_active_pane(target_pane:TabContainer) -> void:
 	_update_pane_dimming()
 	if(pane_changed && _settings.extend_active_pane_by > ButterflySettings.MIN_PERCENT):
 		_manual_split_override = false
-		_apply_extended_active_pane_split()
+		if(Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
+			_pending_pane_extension = true
+			set_process(true)
+		else:
+			_apply_extended_active_pane_split()
 
 
 func _update_pane_dimming() -> void:
@@ -994,6 +1023,7 @@ func _on_pane_child_entered_tree(node:Node, pane:TabContainer) -> void:
 	if(_is_syncing_selection):
 		return
 	if(node is Control && _wrapper_to_entry.has(node as Control)):
+		_cancel_pending_pane_extension()
 		_on_pane_tab_moved.call_deferred(node as Control, pane)
 
 
