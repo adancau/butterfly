@@ -16,13 +16,16 @@ The addon is built using Godot's own controls. This helps it look and behave con
 - Dual script panes with drag-and-drop support for tabs
 - Custom split by dragging the divider. Double-clicking the divider resets the split to 50/50
 - Persistent split layout state across sessions. Tabs are restored when re-opening Godot
-- Option to have Help pages and definition lookups always open in the opposite pane
-- Configurable preferences under **Editor -> Editor Settings -> Butterfly**. Some of the highlights:
+- Option to get Help pages and definition lookups to always open in the opposite pane
+- More configurable preferences under **Editor -> Editor Settings -> Butterfly** include:
   - show / hide all tab close buttons, or show close buttons only on the active tabs
   - show / hide all icons / file extensions on tabs, or show / hide them only for a custom list of file extensions
   - set a maximum tab width
+  
+  These first three can increase the number of tabs that fit on the tab bar without having to resort to horizontal scrolling
+  
   - dim the inactive pane by a custom amount
-  - extend the active pane by a custom amount (can be temporarily overridden by dragging the divider)
+  - extend the active pane by a custom amount (can be temporarily overridden by dragging the divider). Useful when working on smaller screens (e.g. a laptop)
 
 ## Installation
 
