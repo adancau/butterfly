@@ -732,6 +732,8 @@ func _borrow_document_deferred(document_node:Control) -> void:
 	else:
 		_set_active_pane(target_pane)
 		_queue_layout_save()
+		if(_borrowed_documents.has(document_node)):
+			_focus_entry_editor_deferred.call_deferred(_borrowed_documents[document_node])
 
 
 func _on_boot_settle_timeout() -> void:
@@ -813,6 +815,8 @@ func _select_document_in_its_pane(document_node:Control) -> void:
 
 	if(entry.is_help):
 		_clamp_help_margins(entry)
+	if(!_pending_boot_split):
+		_focus_entry_editor_deferred.call_deferred(entry)
 
 
 func _on_pane_tab_activated(tab_index:int, pane:TabContainer) -> void:
@@ -1403,3 +1407,13 @@ func _apply_default_split() -> void:
 	else:
 		_apply_split_offset(SPLIT_CENTER_OFFSET)
 	_queue_tab_metadata_sync()
+
+
+func _focus_entry_editor_deferred(entry:BorrowedDocument) -> void:
+	if(entry == null || !is_instance_valid(entry.wrapper)):
+		return
+	if(entry.code_edit != null && is_instance_valid(entry.code_edit) && entry.code_edit.is_visible_in_tree()):
+		entry.code_edit.grab_focus()
+		entry.code_edit.adjust_viewport_to_caret()
+	elif(entry.help_rich_text != null && is_instance_valid(entry.help_rich_text) && entry.help_rich_text.is_visible_in_tree()):
+		entry.help_rich_text.grab_focus()
