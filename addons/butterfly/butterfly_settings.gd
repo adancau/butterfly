@@ -15,6 +15,11 @@ enum ExtensionFilterMode {
 	ALWAYS_HIDE = 3,
 }
 
+enum TabActivationDirection {
+	LEFT = 0,
+	RIGHT = 1,
+}
+
 const SETTINGS_GROUP_PREFIX:String = "butterfly/"
 
 # Setting paths
@@ -36,6 +41,7 @@ const SETTING_OPEN_HELP_AND_DEFINITIONS_IN_OPPOSITE_PANE:String = "butterfly/beh
 const SETTING_RESTORE_LAYOUT_ON_BOOT:String = "butterfly/behavior/restore_layout_on_boot"
 const SETTING_EXTEND_ACTIVE_PANE_BY:String = "butterfly/behavior/extend_active_pane_by"
 const SETTING_DOUBLE_CLICK_DIVIDER_TO_CENTER:String = "butterfly/behavior/double_click_divider_to_center"
+const SETTING_TAB_TO_ACTIVATE_AFTER_CLOSE_OR_DRAG:String = "butterfly/behavior/tab_to_activate_after_close_or_drag"
 
 const DEPRECATED_SETTINGS:PackedStringArray = [
 	# add deprecated settings that need to be removed from the config file
@@ -59,10 +65,12 @@ const DEFAULT_EXTEND_ACTIVE_PANE_BY:int = 0
 const DEFAULT_OPEN_HELP_AND_DEFINITIONS_IN_OPPOSITE_PANE:bool = true
 const DEFAULT_RESTORE_LAYOUT_ON_BOOT:bool = true
 const DEFAULT_DOUBLE_CLICK_DIVIDER_TO_CENTER:bool = true
+const DEFAULT_TAB_TO_ACTIVATE_AFTER_CLOSE_OR_DRAG:int = TabActivationDirection.RIGHT
 
 # Property hints and bounds
 const CLOSE_BUTTON_POLICY_HINT:String = "Active Only,Always,Never"
 const EXTENSION_FILTER_MODE_HINT:String = "Always Show,Show Only Listed Extensions,Hide Listed Extensions,Always Hide"
+const TAB_ACTIVATION_DIRECTION_HINT:String = "Left,Right"
 const EXTENSION_LIST_PLACEHOLDER_HINT:String = "gd, json, csv"
 const MAX_TAB_WIDTH_HINT:String = "0,500,1,or_greater,suffix:px"
 const PERCENT_RANGE_HINT:String = "0,50,1,suffix:%"
@@ -100,6 +108,7 @@ var extend_active_pane_by:int = DEFAULT_EXTEND_ACTIVE_PANE_BY
 var open_help_and_definitions_in_opposite_pane:bool = DEFAULT_OPEN_HELP_AND_DEFINITIONS_IN_OPPOSITE_PANE
 var restore_layout_on_boot:bool = DEFAULT_RESTORE_LAYOUT_ON_BOOT
 var double_click_divider_to_center:bool = DEFAULT_DOUBLE_CLICK_DIVIDER_TO_CENTER
+var tab_to_activate_after_close_or_drag:int = DEFAULT_TAB_TO_ACTIVATE_AFTER_CLOSE_OR_DRAG
 
 var _tab_icons_extensions:Dictionary[String, bool] = {}
 var _file_extensions_set:Dictionary[String, bool] = {}
@@ -128,6 +137,7 @@ func register_and_load() -> void:
 	_register_setting(editor_settings, SETTING_RESTORE_LAYOUT_ON_BOOT, DEFAULT_RESTORE_LAYOUT_ON_BOOT, TYPE_BOOL, PROPERTY_HINT_NONE, EMPTY_HINT)
 	_register_setting(editor_settings, SETTING_EXTEND_ACTIVE_PANE_BY, DEFAULT_EXTEND_ACTIVE_PANE_BY, TYPE_INT, PROPERTY_HINT_RANGE, PERCENT_RANGE_HINT)
 	_register_setting(editor_settings, SETTING_DOUBLE_CLICK_DIVIDER_TO_CENTER, DEFAULT_DOUBLE_CLICK_DIVIDER_TO_CENTER, TYPE_BOOL, PROPERTY_HINT_NONE, EMPTY_HINT)
+	_register_setting(editor_settings, SETTING_TAB_TO_ACTIVATE_AFTER_CLOSE_OR_DRAG, DEFAULT_TAB_TO_ACTIVATE_AFTER_CLOSE_OR_DRAG, TYPE_INT, PROPERTY_HINT_ENUM, TAB_ACTIVATION_DIRECTION_HINT)
 
 	reload()
 
@@ -153,6 +163,7 @@ func reload() -> void:
 	open_help_and_definitions_in_opposite_pane = bool(editor_settings.get_setting(SETTING_OPEN_HELP_AND_DEFINITIONS_IN_OPPOSITE_PANE))
 	restore_layout_on_boot = bool(editor_settings.get_setting(SETTING_RESTORE_LAYOUT_ON_BOOT))
 	double_click_divider_to_center = bool(editor_settings.get_setting(SETTING_DOUBLE_CLICK_DIVIDER_TO_CENTER))
+	tab_to_activate_after_close_or_drag = int(editor_settings.get_setting(SETTING_TAB_TO_ACTIVATE_AFTER_CLOSE_OR_DRAG))
 
 
 func get_tab_close_display_policy() -> TabBar.CloseButtonDisplayPolicy:

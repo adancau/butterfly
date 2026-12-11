@@ -943,11 +943,21 @@ func _close_document_deferred(document_node:Control) -> void:
 
 
 func _pick_next_wrapper_in_pane(pane:TabContainer, closing_tab_index:int) -> Control:
-	var right_tab_index:int = closing_tab_index + NEXT_CHILD_INDEX_OFFSET
-	if(right_tab_index < pane.get_tab_count()):
-		return pane.get_tab_control(right_tab_index)
 	var left_tab_index:int = closing_tab_index - NEXT_CHILD_INDEX_OFFSET
-	if(left_tab_index >= FIRST_TAB_INDEX):
+	var right_tab_index:int = closing_tab_index + NEXT_CHILD_INDEX_OFFSET
+	var has_left:bool = left_tab_index >= FIRST_TAB_INDEX
+	var has_right:bool = right_tab_index < pane.get_tab_count()
+
+	if(_settings.tab_to_activate_after_close_or_drag == ButterflySettings.TabActivationDirection.LEFT):
+		if(has_left):
+			return pane.get_tab_control(left_tab_index)
+		if(has_right):
+			return pane.get_tab_control(right_tab_index)
+		return null
+
+	if(has_right):
+		return pane.get_tab_control(right_tab_index)
+	if(has_left):
 		return pane.get_tab_control(left_tab_index)
 	return null
 
