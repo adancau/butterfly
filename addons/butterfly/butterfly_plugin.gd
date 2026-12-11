@@ -452,7 +452,7 @@ func _create_pane_tab_container(pane_name:String) -> TabContainer:
 	pane.tab_clicked.connect(_on_pane_tab_activated.bind(pane))
 	pane.child_entered_tree.connect(_on_pane_child_entered_tree.bind(pane))
 	pane.child_exiting_tree.connect(_on_pane_child_exiting_tree.bind(pane))
-	pane.connect(&"tab_dropped_into_empty_pane", _on_pane_tab_moved.bind(pane))
+	pane.connect(&"tab_dropped_into_pane", _on_pane_tab_moved.bind(pane))
 	return pane
 
 
@@ -853,6 +853,7 @@ func _on_pane_tab_moved(wrapper:Control, pane:TabContainer) -> void:
 		if(entry.is_help):
 			_clamp_help_margins(entry)
 		_activate_document_in_godot(entry.document_node)
+		_focus_entry_editor_deferred.call_deferred(entry, false)
 	_queue_layout_save()
 
 
@@ -1409,11 +1410,12 @@ func _apply_default_split() -> void:
 	_queue_tab_metadata_sync()
 
 
-func _focus_entry_editor_deferred(entry:BorrowedDocument) -> void:
+func _focus_entry_editor_deferred(entry:BorrowedDocument, scroll_to_caret:bool = true) -> void:
 	if(entry == null || !is_instance_valid(entry.wrapper)):
 		return
 	if(entry.code_edit != null && is_instance_valid(entry.code_edit) && entry.code_edit.is_visible_in_tree()):
 		entry.code_edit.grab_focus()
-		entry.code_edit.adjust_viewport_to_caret()
+		if(scroll_to_caret):
+			entry.code_edit.adjust_viewport_to_caret()
 	elif(entry.help_rich_text != null && is_instance_valid(entry.help_rich_text) && entry.help_rich_text.is_visible_in_tree()):
 		entry.help_rich_text.grab_focus()
