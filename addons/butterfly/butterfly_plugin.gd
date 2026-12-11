@@ -253,6 +253,8 @@ func _on_editor_settings_changed() -> void:
 	_settings.reload()
 	_apply_tab_bar_settings(_left_pane)
 	_apply_tab_bar_settings(_right_pane)
+	_apply_drop_pane_highlight_color(_left_pane)
+	_apply_drop_pane_highlight_color(_right_pane)
 	_update_pane_dimming()
 	_queue_tab_metadata_sync()
 
@@ -445,6 +447,7 @@ func _create_pane_tab_container(pane_name:String) -> TabContainer:
 
 	var tab_bar:TabBar = pane.get_tab_bar()
 	_apply_tab_bar_settings(pane)
+	_apply_drop_pane_highlight_color(pane)
 	tab_bar.tab_close_pressed.connect(_on_pane_tab_close_pressed.bind(pane))
 	tab_bar.active_tab_rearranged.connect(_on_pane_tab_rearranged)
 
@@ -461,6 +464,10 @@ func _apply_tab_bar_settings(pane:TabContainer) -> void:
 	tab_bar.tab_close_display_policy = _settings.get_tab_close_display_policy()
 	tab_bar.close_with_middle_mouse = _settings.close_with_middle_mouse
 	tab_bar.max_tab_width = _settings.max_tab_width
+
+
+func _apply_drop_pane_highlight_color(pane:TabContainer) -> void:
+	pane.call(&"set_drop_pane_highlight_color", _settings.drop_pane_highlight_color)
 
 
 func _connect_split_dragger_signals() -> void:

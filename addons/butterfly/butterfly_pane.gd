@@ -23,13 +23,15 @@ const TAB_INDEX_KEYS:PackedStringArray = [
 	"tab",
 ]
 
-var _drop_overlay:Control
+var _drop_overlay:ColorRect
+var _drop_pane_highlight_color:Color = Color.TRANSPARENT
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_drop_overlay = Control.new()
+	_drop_overlay = ColorRect.new()
 	_drop_overlay.name = "ButterflyDropOverlay"
+	_drop_overlay.color = Color.TRANSPARENT
 	_drop_overlay.top_level = true
 	_drop_overlay.visible = false
 	_drop_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -37,19 +39,45 @@ func _init() -> void:
 	add_child(_drop_overlay, false, Node.INTERNAL_MODE_BACK)
 
 
+func _ready() -> void:
+	set_process(false)
+
+
+func _process(_delta:float) -> void:
+	if(!_drop_overlay.visible || !is_visible_in_tree()):
+		_hide_drop_overlay()
+		return
+	_update_drop_overlay_highlight()
+
+
 func _notification(what:int) -> void:
 	if(what == NOTIFICATION_DRAG_BEGIN):
 		if(is_visible_in_tree() && _extract_drop_control(get_viewport().gui_get_drag_data()) != null):
 			_update_drop_overlay_bounds()
 			_drop_overlay.visible = true
+			_update_drop_overlay_highlight()
+			set_process(true)
 	elif(what == NOTIFICATION_DRAG_END):
-		_drop_overlay.visible = false
+		_hide_drop_overlay()
 	elif(what == NOTIFICATION_RESIZED):
 		if(_drop_overlay.visible):
 			_update_drop_overlay_bounds()
+			_update_drop_overlay_highlight()
 	elif(what == NOTIFICATION_VISIBILITY_CHANGED):
 		if(!is_visible_in_tree()):
-			_drop_overlay.visible = false
+			_hide_drop_overlay()
+
+
+func set_drop_pane_highlight_color(color:Color) -> void:
+	_drop_pane_highlight_color = color
+	if(_drop_overlay.visible):
+		_update_drop_overlay_highlight()
+
+
+func _hide_drop_overlay() -> void:
+	_drop_overlay.visible = false
+	_drop_overlay.color = Color.TRANSPARENT
+	set_process(false)
 
 
 func _update_drop_overlay_bounds() -> void:
@@ -62,12 +90,18 @@ func _update_drop_overlay_bounds() -> void:
 	_drop_overlay.size = Vector2(pane_bounds.size.x, maxf(ZERO_SIZE, pane_bounds.end.y - overlay_top))
 
 
+func _update_drop_overlay_highlight() -> void:
+	var mouse_position:Vector2 = get_viewport().get_mouse_position()
+	var is_hovered:bool = _drop_overlay.get_global_rect().has_point(mouse_position)
+	_drop_overlay.color = _drop_pane_highlight_color if is_hovered else Color.TRANSPARENT
+
+
 func _can_drop_data(_drop_position:Vector2, data:Variant) -> bool:
 	return _extract_drop_control(data) != null
 
 
 func _drop_data(_drop_position:Vector2, data:Variant) -> void:
-	_drop_overlay.visible = false
+	_hide_drop_overlay()
 	var dropped_control:Control = _extract_drop_control(data)
 	if(dropped_control == null):
 		return
