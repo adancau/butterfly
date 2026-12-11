@@ -26,6 +26,7 @@ The addon is built using Godot's own controls. This helps it look and behave con
   
   - dim the inactive pane by a custom amount
   - extend the active pane by a custom amount (can be temporarily overridden by dragging the divider). Useful when working on smaller screens (e.g. a laptop)
+  - tab drop pane highlight color
 
 ## Installation
 
